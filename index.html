@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRL THEATRE</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        netflix: '#141414',
+                        netflixRed: '#E50914'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar to hide it on horizontal movie rows but keep functionality */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #141414;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Smooth transition for header background */
+        #navbar {
+            transition: background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="fixed w-full z-50 top-0 flex items-center justify-between px-4 md:px-12 py-4 bg-gradient-to-b from-black/80 to-transparent">
+        <div class="flex items-center gap-8">
+            <h1 class="text-netflixRed text-2xl md:text-4xl font-black tracking-wider cursor-pointer" onclick="clearSearch()">
+                SRL THEATRE
+            </h1>
+            <div class="hidden md:flex gap-4 text-sm font-medium text-gray-300">
+                <a href="#" class="text-white hover:text-gray-400 transition">Home</a>
+                <a href="#" class="hover:text-gray-400 transition">TV Shows</a>
+                <a href="#" class="hover:text-gray-400 transition">Movies</a>
+                <a href="#" class="hover:text-gray-400 transition">New & Popular</a>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4 md:gap-6">
+            <!-- Search Bar -->
+            <div class="relative flex items-center">
+                <i data-lucide="search" class="absolute left-3 w-5 h-5 text-gray-400 cursor-pointer"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Titles, people, genres" 
+                    class="bg-black/60 border border-gray-600 text-white text-sm focus:border-white focus:outline-none focus:ring-0 rounded pl-10 pr-4 py-1.5 w-36 md:w-64 transition-all duration-300 placeholder-gray-400"
+                >
+            </div>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" alt="Profile" class="w-8 h-8 rounded cursor-pointer">
+        </div>
+    </nav>
+
+    <!-- Main Content Container (Hero + Rows) -->
+    <div id="mainContent">
+        <!-- Hero Section -->
+        <div id="heroSection" class="relative h-[60vh] md:h-[80vh] w-full">
+            <div class="absolute inset-0 bg-gradient-to-r from-netflix to-transparent z-10 w-[70%]"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-netflix via-transparent to-transparent z-10"></div>
+            
+            <img id="heroImage" src="https://images.unsplash.com/photo-1518173946687-a4c8a383392e?q=80&w=2000&auto=format&fit=crop" alt="Hero Banner" class="absolute inset-0 w-full h-full object-cover">
+            
+            <div class="absolute z-20 top-[30%] md:top-[40%] left-4 md:left-12 max-w-lg">
+                <h1 id="heroTitle" class="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg">Welcome to SRL THEATRE</h1>
+                <p id="heroDesc" class="text-sm md:text-lg text-gray-200 mb-6 drop-shadow-md line-clamp-3">
+                    Your personal streaming theater is ready! Start adding your favorite movies and categories in the code to fill your library.
+                </p>
+                <div class="flex gap-4">
+                    <button class="bg-white text-black px-6 md:px-8 py-2 md:py-2.5 rounded font-bold flex items-center gap-2 opacity-60 cursor-not-allowed">
+                        <i data-lucide="play" class="fill-current w-6 h-6"></i> Play
+                    </button>
+                    <button class="bg-gray-500/70 text-white px-6 md:px-8 py-2 md:py-2.5 rounded font-bold flex items-center gap-2 hover:bg-gray-500/50 transition">
+                        <i data-lucide="info" class="w-6 h-6"></i> Add Movies
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movie Rows Container -->
+        <div id="movieRows" class="relative z-20 pb-20 -mt-16 md:-mt-32">
+            <!-- Rows or Empty State injected here -->
+        </div>
+    </div>
+
+    <!-- Search Results Container (Hidden by default) -->
+    <div id="searchResults" class="hidden relative z-20 pt-32 px-4 md:px-12 pb-20 min-h-screen">
+        <h2 class="text-2xl font-bold mb-6 text-gray-400">Search Results for: <span id="searchText" class="text-white"></span></h2>
+        <div id="searchGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <!-- Search items injected here -->
+        </div>
+    </div>
+
+    <!-- Video Player Modal (Hidden by default) -->
+    <div id="videoModal" class="fixed inset-0 z-[100] bg-black hidden flex items-center justify-center">
+        <button onclick="closeVideo()" class="absolute top-6 right-6 text-white hover:text-gray-400 z-[110] bg-black/50 p-2 rounded-full">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <div class="w-full h-full max-w-7xl max-h-screen relative flex items-center justify-center">
+            <video id="player" class="w-full h-auto max-h-full" controls>
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- STEP 1: ADD YOUR MOVIES HERE ---
+        // Insert your movies into this empty array!
+        const moviesData = [];
+
+        // Group movies by category
+        const categories = [...new Set(moviesData.map(movie => movie.category))];
+        const movieRowsContainer = document.getElementById('movieRows');
+
+        // Render standard layout
+        function renderRows() {
+            movieRowsContainer.innerHTML = '';
+
+            if (moviesData.length === 0) {
+                movieRowsContainer.innerHTML = `
+                    <div class="px-4 md:px-12 py-12 text-center text-gray-400">
+                        <i data-lucide="film" class="w-16 h-16 mx-auto mb-4 stroke-1"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">No Movies Found</h3>
+                        <p class="max-w-md mx-auto text-sm">Add movie objects to the <code class="bg-gray-800 text-red-400 px-2 py-0.5 rounded">moviesData</code> array inside the script tag to display categories and videos here.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            categories.forEach(category => {
+                const categoryMovies = moviesData.filter(m => m.category === category);
+                
+                const rowHtml = `
+                    <div class="px-4 md:px-12 mb-8 relative">
+                        <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-200 hover:text-white transition cursor-pointer">${category}</h2>
+                        <div class="flex gap-4 overflow-x-auto hide-scroll pb-4 scroll-smooth">
+                            ${categoryMovies.map(movie => `
+                                <div onclick="playVideo('${movie.videoUrl}')" class="min-w-[160px] md:min-w-[240px] relative group cursor-pointer transition-transform duration-300 hover:scale-105 hover:z-30">
+                                    <img src="${movie.thumbnail}" alt="${movie.title}" class="w-full h-[90px] md:h-[135px] object-cover rounded-md">
+                                    
+                                    <!-- Hover Card -->
+                                    <div class="absolute opacity-0 group-hover:opacity-100 transition-opacity duration-300 inset-0 bg-black/80 rounded-md p-2 flex flex-col justify-end">
+                                        <div class="flex gap-2 mb-1">
+                                            <button class="bg-white rounded-full p-1 text-black"><i data-lucide="play" class="w-3 h-3 fill-current"></i></button>
+                                        </div>
+                                        <h3 class="text-xs font-bold text-white truncate">${movie.title}</h3>
+                                        <p class="text-[10px] text-green-400 font-bold">New Arrival</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                movieRowsContainer.insertAdjacentHTML('beforeend', rowHtml);
+            });
+            lucide.createIcons();
+        }
+
+        // Search Functionality
+        const searchInput = document.getElementById('searchInput');
+        const mainContent = document.getElementById('mainContent');
+        const searchResults = document.getElementById('searchResults');
+        const searchGrid = document.getElementById('searchGrid');
+        const searchText = document.getElementById('searchText');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            
+            if (query.length > 0) {
+                mainContent.classList.add('hidden');
+                searchResults.classList.remove('hidden');
+                searchText.textContent = e.target.value;
+
+                const filtered = moviesData.filter(movie => 
+                    movie.title.toLowerCase().includes(query) || 
+                    movie.category.toLowerCase().includes(query)
+                );
+
+                if (filtered.length > 0) {
+                    searchGrid.innerHTML = filtered.map(movie => `
+                        <div onclick="playVideo('${movie.videoUrl}')" class="relative group cursor-pointer transition-transform duration-300 hover:scale-105">
+                            <img src="${movie.thumbnail}" alt="${movie.title}" class="w-full h-[120px] md:h-[160px] object-cover rounded-md">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2 rounded-md">
+                                <h3 class="text-sm font-bold text-white truncate w-full">${movie.title}</h3>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    searchGrid.innerHTML = `<p class="col-span-full text-gray-400">No movies found matching "${query}"</p>`;
+                }
+            } else {
+                clearSearch();
+            }
+        });
+
+        function clearSearch() {
+            searchInput.value = '';
+            mainContent.classList.remove('hidden');
+            searchResults.classList.add('hidden');
+        }
+
+        // Video Player Logic
+        const videoModal = document.getElementById('videoModal');
+        const player = document.getElementById('player');
+
+        function playVideo(url) {
+            videoModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            player.src = url;
+            player.play();
+        }
+
+        function closeVideo() {
+            videoModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            player.pause();
+            player.currentTime = 0;
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-netflix');
+                nav.classList.remove('bg-gradient-to-b', 'from-black/80', 'to-transparent');
+            } else {
+                nav.classList.remove('bg-netflix');
+                nav.classList.add('bg-gradient-to-b', 'from-black/80', 'to-transparent');
+            }
+        });
+
+        // Initialize the page
+        renderRows();
+
+    </script>
+</body>
+</html>
+
+```
